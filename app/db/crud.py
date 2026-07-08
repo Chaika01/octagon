@@ -3,7 +3,7 @@ from . import models
 
 #category
 
-def create_category(session, title):
+def create_category(session, title):     #post
     db_cat = models.category(title=title)
     session.add(db_cat)
     session.commit()
@@ -11,7 +11,7 @@ def create_category(session, title):
     return db_cat
 
 
-def get_category_by_id(session, cat_id):
+def get_category_by_id(session, cat_id): #get
     return session.query(models.category).filter(models.category.id == cat_id).first()
 
 def get_category_by_title(session,cat_title):
@@ -20,7 +20,7 @@ def get_category_by_title(session,cat_title):
 def get_category_all(session):
     return session.query(models.category).all()
 
-def update_category(session, cat_id, new_title):
+def update_category(session, cat_id, new_title): #put
     category = get_category_by_id(session,cat_id)
     if category:
         category.title = new_title
@@ -29,7 +29,7 @@ def update_category(session, cat_id, new_title):
         return category
     return None
 
-def delete_category(session, cat_id):
+def delete_category(session, cat_id): #del
     category = get_category_by_id(session, cat_id)
     if category:
         session.delete(category)
@@ -40,7 +40,7 @@ def delete_category(session, cat_id):
 
 #book
 
-def create_book(session,title,desc,price,url,cat_id):
+def create_book(session,title,desc,price,url,cat_id): #post
     db_book = models.books(
             title=title,
             description = desc,
@@ -53,7 +53,7 @@ def create_book(session,title,desc,price,url,cat_id):
     session.refresh(db_book)
     return db_book
 
-def get_book_by_id(session, book_id):
+def get_book_by_id(session, book_id): #get
     return session.query(models.books).filter(models.books.id == book_id).first() 
 
 def get_book_by_category(session,cat_id):
@@ -63,7 +63,7 @@ def get_book_all(session):
     return session.query(models.books).all()
 
 
-def update_book(session, id, title=None, desc=None, price=None,url=None,cat_id=None):
+def update_book(session, id, title=None, desc=None, price=None,url=None,cat_id=None): #put
     book = get_book_by_id(session, id)
     if book:
         if title is not None:
@@ -82,7 +82,7 @@ def update_book(session, id, title=None, desc=None, price=None,url=None,cat_id=N
     return None
 
 
-def delete_book(session, id):
+def delete_book(session, id): #del
     book = get_book_by_id(session, id)
     if(book):
         session.delete(book)
