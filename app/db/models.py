@@ -3,7 +3,7 @@ from sqlalchemy.orm import Relationship
 from .db import Base
 
 
-class books(Base):
+class Books(Base):
     __tablename__ = 'books'
 
     id = Column(Integer, primary_key=True, index=True)
@@ -13,13 +13,13 @@ class books(Base):
     url = Column(String, nullable=True)
     category_id = Column(Integer, ForeignKey('categories.id'), nullable=False)
     
-    category = Relationship("category", back_populates="books")
+    category = Relationship("Category", back_populates="books")
 
-class category(Base):
+class Category(Base):
     __tablename__ = 'categories'
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False, unique=True)
     
-    books = Relationship("books", back_populates='category')
+    books = Relationship("Books", back_populates='category')
 

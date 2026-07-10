@@ -9,15 +9,9 @@ from app import schemas
 router = APIRouter(prefix="/books", tags=["books"])
 
 @router.get("/", response_model=List[schemas.Book])
-def get_books(category_id: Optional[int] = Query(None, description="filter by ID"), db: Session = Depends(get_db)):
-    if category_id:
-        category = crud.get_category_by_id(db, category_id)
-        if category is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-        book = crud.get_book_by_category(db,category_id)
-    else:
-        book = crud.get_book_all(db)
-    return book
+def get_books(category_id: Optional[int] = None, db: Session = Depends(get_db)):
+    books = crud.get_books(db, category_id)
+    return books
 
 @router.get("/{book_id}", response_model=schemas.Book)
 def get_book_by_id(book_id:int, db: Session = Depends(get_db)):
@@ -31,7 +25,7 @@ def create_book(book: schemas.BookCreate, db: Session = Depends(get_db)):
     category = crud.get_category_by_id(db,book.category_id)
     if category is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Category with id: {book.category_id} not found")
-    db_book = crud.create_book(db, book.title, book.description, book.price, book.url, book.category_id)
+    db_book = crud.create_book(db, **book.model_dump())
     return db_book
 
 @router.put("/{book_id}", response_model=schemas.Book)
@@ -45,7 +39,9 @@ def update_book(book_id:int, book_update: schemas.BookUpdate, db: Session = Depe
         if db_cat is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Category with id: {book_update.category_id} not found")
         
-    new_book = crud.update_book(db, book_id, book_update.title, book_update.description, book_update.price, book_update.url, book_update.category_id)
+    new_book_upd = book_update.model_dump()
+    new_book_upd["id"] = book_id
+    new_book = crud.update_book(db, **new_book_upd)
     return new_book
 
 

@@ -21,12 +21,14 @@ def get_category_by_id(category_id: int, db: Session = Depends(get_db)):
 
 @router.post("/", response_model=schemas.Category, status_code=status.HTTP_201_CREATED)
 def create_category(category: schemas.CategoryCreate, db: Session = Depends(get_db)):
-    db_category = crud.create_category(db, category.title)
+    db_category = crud.create_category(db, **category.model_dump())
     return db_category
 
 @router.put("/{category_id}", response_model=schemas.Category)
 def update_category(category_id:int, cat_update:schemas.CategoryUpdate, db: Session = Depends(get_db)):
-    cat = crud.update_category(db,category_id,cat_update.title)
+    cat_upd = cat_update.model_dump()
+    cat_upd["id"] = category_id
+    cat = crud.update_category(db, **cat_upd)
     if cat is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="category not found")
     return cat

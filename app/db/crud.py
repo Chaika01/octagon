@@ -1,10 +1,11 @@
 from sqlalchemy.orm import Session
 from . import models
+from typing import Optional
 
 #category
 
 def create_category(session, title):     #post
-    db_cat = models.category(title=title)
+    db_cat = models.Category(title=title)
     session.add(db_cat)
     session.commit()
     session.refresh(db_cat)
@@ -12,18 +13,18 @@ def create_category(session, title):     #post
 
 
 def get_category_by_id(session, cat_id): #get
-    return session.query(models.category).filter(models.category.id == cat_id).first()
+    return session.query(models.Category).filter(models.Category.id == cat_id).first()
 
 def get_category_by_title(session,cat_title):
-    return session.query(models.category).filter(models.category.title == cat_title).first()
+    return session.query(models.Category).filter(models.Category.title == cat_title).first()
 
 def get_category_all(session):
-    return session.query(models.category).all()
+    return session.query(models.Category).all()
 
-def update_category(session, cat_id, new_title): #put
-    category = get_category_by_id(session,cat_id)
+def update_category(session, id, title): #put
+    category = get_category_by_id(session,id)
     if category:
-        category.title = new_title
+        category.title = title
         session.commit()
         session.refresh(category)
         return category
@@ -40,13 +41,13 @@ def delete_category(session, cat_id): #del
 
 #book
 
-def create_book(session,title,desc,price,url,cat_id): #post
-    db_book = models.books(
+def create_book(session,title,description,price,url,category_id): #post
+    db_book = models.Books(
             title=title,
-            description = desc,
+            description = description,
             price = price,
             url = url,
-            category_id = cat_id
+            category_id = category_id
         )
     session.add(db_book)
     session.commit()
@@ -54,28 +55,28 @@ def create_book(session,title,desc,price,url,cat_id): #post
     return db_book
 
 def get_book_by_id(session, book_id): #get
-    return session.query(models.books).filter(models.books.id == book_id).first() 
+    return session.query(models.Books).filter(models.Books.id == book_id).first() 
 
-def get_book_by_category(session,cat_id):
-    return session.query(models.books).filter(models.books.category_id == cat_id).all()
+def get_books(session, cat_id: Optional[int] = None):
+    books = session.query(models.Books)
+    if cat_id is not None:
+        books = books.filter(models.Books.category_id == cat_id)
+    return books
 
-def get_book_all(session):
-    return session.query(models.books).all()
 
-
-def update_book(session, id, title=None, desc=None, price=None,url=None,cat_id=None): #put
+def update_book(session, id, title=None, description=None, price=None,url=None,category_id=None): #put
     book = get_book_by_id(session, id)
     if book:
         if title is not None:
             book.title = title
-        if desc is not None:
-            book.description = desc
+        if description is not None:
+            book.description = description
         if price is not None:
             book.price = price
         if url is not None:
             book.url = url
-        if cat_id is not None:
-            book.category_id = cat_id
+        if category_id is not None:
+            book.category_id = category_id
         session.commit()
         session.refresh(book)
         return book

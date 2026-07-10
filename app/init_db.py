@@ -43,7 +43,7 @@ def init_db():
                    }],
     }
     for cat,book_data in books.items():
-        category = db.query(models.category).filter(models.category.title == cat).first()
+        category = db.query(models.Category).filter(models.Category.title == cat).first()
         if not category:
             continue
         print(f'cat name {category}, cat id : {category.id}')
